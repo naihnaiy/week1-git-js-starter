@@ -28,8 +28,10 @@ function fetchUserCallback(userId, callback) {
         email: `user${userId}@example.com`,
       };
       // Call callback with success data
+      callback(null, userData);
     } else {
       // Call callback with error
+      callback("Invalid userID", null);
     }
   }, 1000);
 }
@@ -41,6 +43,13 @@ function demonstrateCallbacks() {
   console.log('\n=== Callback Demo ===');
   // TODO: Call fetchUserCallback and handle the result
   // Hint: Pass a callback function that logs the result or error
+  fetchUserCallback(1, (error, data) => {
+    if(error){
+      console.log("Error fetching user:", error);
+    } else {
+      console.log("User data fetched successfully: ", data);
+    }
+  })
 }
 
 // ============================================
@@ -68,8 +77,11 @@ function fetchUserPromise(userId) {
           email: `user${userId}@example.com`,
         };
         // Resolve with user data
-      } else {
+        resolve(userData);
+      } else 
+      {
         // Reject with error
+        reject("Invalid userID");
       }
     }, 1000);
   });
@@ -83,6 +95,13 @@ function demonstratePromises() {
   // TODO: Call fetchUserPromise and chain .then() and .catch()
   // Hint: Use .then() to handle success and .catch() to handle errors
   // Log the results to console
+  fetchUserPromise(1)
+    .then((data) => {
+      console.log("User data fetched successfully: ", data);
+    })
+    .catch((error) => {
+      console.log("Error fetching user:", error);
+    });
 }
 
 // ============================================
@@ -97,6 +116,10 @@ function demonstratePromises() {
 function delay(ms) {
   // TODO: Return a promise that resolves after ms milliseconds
   // Hint: Use setTimeout inside a Promise
+   let promise = new Promise(function(resolve) {
+    setTimeout(resolve, ms);
+  });
+  return promise;
 }
 
 /**
@@ -109,6 +132,16 @@ async function fetchMultipleUsers(userIds) {
   // Hint: Use a loop and await fetchUserPromise for each ID
   // Use try/catch to handle errors
   // Return an array of all user data
+  let users = [];
+  try {
+    for (let id of userIds) {
+      const user = await fetchUserPromise(id);
+      users.push(user);
+    }
+  } catch (error) {
+    console.log("Error:", error);
+  }
+  return users;
 }
 
 /**
@@ -119,6 +152,12 @@ async function demonstrateAsyncAwait() {
   // TODO: Call fetchMultipleUsers with an array of user IDs
   // Use try/catch to handle any errors
   // Log the results
+  try {
+    const users = await fetchMultipleUsers([1, 2, 3]);
+    console.log("Users fetched:", users);
+  } catch (error) {
+    console.log("Error:", error);
+  }
 }
 
 // ============================================
@@ -134,6 +173,8 @@ async function fetchUsersParallel(userIds) {
   // TODO: Implement this using Promise.all()
   // Hint: Map userIds to promises, then use Promise.all()
   // This is faster than sequential fetching!
+  const promises = userIds.map(id => fetchUserPromise(id));
+  return await Promise.all(promises);
 }
 
 // Export functions
